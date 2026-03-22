@@ -1,0 +1,7 @@
+dvc
+pandas
+scikit-learn
+pyyaml
+ucimlrepo
+jupyter
+ipykernel

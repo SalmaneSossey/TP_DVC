@@ -1,0 +1,5 @@
+outs:
+- md5: 52b759280e8707e110303ae614ea58c5
+  size: 756065
+  hash: md5
+  path: AirQualityUCI.csv

@@ -1,0 +1,128 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+    - path: data/raw/AirQualityUCI.csv
+      hash: md5
+      md5: 52b759280e8707e110303ae614ea58c5
+      size: 756065
+    - path: src/prepare.py
+      hash: md5
+      md5: 6423271f69cf7b15a8e7b4498eaea0ce
+      size: 3082
+    params:
+      params.yaml:
+        prepare:
+          test_size: 0.2
+          val_size: 0.1
+          random_state: 42
+          target_col: CO(GT)
+          missing_value: -200
+          co_high_threshold: 2.0
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 4b42681a3ce29dde92a4ffe05fe681e6
+      size: 117477
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 8f2cf0b7d7c5290245be5b5257bffb3b
+      size: 408720
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 52294d6aba65cde616b44046c55e6799
+      size: 58652
+  featurize:
+    cmd: python src/featurize.py
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 4b42681a3ce29dde92a4ffe05fe681e6
+      size: 117477
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 8f2cf0b7d7c5290245be5b5257bffb3b
+      size: 408720
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 52294d6aba65cde616b44046c55e6799
+      size: 58652
+    - path: src/featurize.py
+      hash: md5
+      md5: 5bc03d0fb0905cb9d00e7a8baa59f981
+      size: 4563
+    params:
+      params.yaml:
+        featurize:
+          normalize: true
+          drop_na_rows: true
+          add_time_features: true
+    outs:
+    - path: data/features/test_feat.csv
+      hash: md5
+      md5: 8f2b4ab868993de94a59c966d0421b5f
+      size: 362196
+    - path: data/features/train_feat.csv
+      hash: md5
+      md5: 249404ee7c2dcb42bad6e01d381c795d
+      size: 1254178
+    - path: data/features/val_feat.csv
+      hash: md5
+      md5: 65c5d2632eb088d453e89c77a88e9cc7
+      size: 180666
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/features/train_feat.csv
+      hash: md5
+      md5: 249404ee7c2dcb42bad6e01d381c795d
+      size: 1254178
+    - path: data/features/val_feat.csv
+      hash: md5
+      md5: 65c5d2632eb088d453e89c77a88e9cc7
+      size: 180666
+    - path: src/train.py
+      hash: md5
+      md5: 16ba9418e47e1a8713483437203ac73a
+      size: 3458
+    params:
+      params.yaml:
+        train:
+          n_estimators: 100
+          max_depth: 8
+          min_samples_split: 4
+          random_state: 42
+    outs:
+    - path: metrics/scores.json
+      hash: md5
+      md5: 3edac4ed15e64e0bf929107e306027fa
+      size: 168
+    - path: models/model.pkl
+      hash: md5
+      md5: 58a4ed39c34b30cf97502ce7e6af9686
+      size: 1799431
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/features/test_feat.csv
+      hash: md5
+      md5: 8f2b4ab868993de94a59c966d0421b5f
+      size: 362196
+    - path: models/model.pkl
+      hash: md5
+      md5: 58a4ed39c34b30cf97502ce7e6af9686
+      size: 1799431
+    - path: src/evaluate.py
+      hash: md5
+      md5: 182a2ca83201d39909ee5365df3611aa
+      size: 2283
+    params:
+      params.yaml:
+        evaluate:
+          threshold: 0.8
+    outs:
+    - path: metrics/report.json
+      hash: md5
+      md5: 9d48cf22bc8d7dbb59e25c5ca647245f
+      size: 965

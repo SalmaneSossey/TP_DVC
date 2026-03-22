@@ -1,0 +1,50 @@
+stages:
+  prepare:
+    cmd: python src/prepare.py
+    deps:
+      - data/raw/AirQualityUCI.csv
+      - src/prepare.py
+    params:
+      - prepare
+    outs:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+
+  featurize:
+    cmd: python src/featurize.py
+    deps:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - src/featurize.py
+    params:
+      - featurize
+    outs:
+      - data/features/train_feat.csv
+      - data/features/val_feat.csv
+      - data/features/test_feat.csv
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - data/features/train_feat.csv
+      - data/features/val_feat.csv
+      - src/train.py
+    params:
+      - train
+    outs:
+      - models/model.pkl
+    metrics:
+      - metrics/scores.json
+
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - data/features/test_feat.csv
+      - models/model.pkl
+      - src/evaluate.py
+    params:
+      - evaluate
+    metrics:
+      - metrics/report.json
